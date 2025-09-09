@@ -223,3 +223,37 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+
+# Vector Database files (ChromaDB)
+backend/chroma_db/
+*.db
+*.sqlite3
+
+# Environment files with secrets
+.env
+.env.local
+.env.production
+.env.staging
+backend/.env
+
+# Data files (PDFs, large files)
+data/
+*.pdf
+
+# API Keys and secrets
+*secret*
+*key*
+*api*
+
+# Logs and temporary files
+*.log
+logs/
+temp/
+tmp/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
