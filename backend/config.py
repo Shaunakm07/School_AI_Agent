@@ -7,7 +7,7 @@ class Config:
     """Base configuration class"""
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-in-production'
     FLASK_ENV = os.environ.get('FLASK_ENV') or 'development'
-    PORT = int(os.environ.get('PORT') or 5000)
+    PORT = int(os.environ.get('PORT') or 5050)
     DEBUG = FLASK_ENV == 'development'
 
 class DevelopmentConfig(Config):

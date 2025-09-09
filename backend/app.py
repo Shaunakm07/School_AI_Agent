@@ -2,9 +2,13 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 import os
 from datetime import datetime
+from openai import OpenAI
 
 app = Flask(__name__)
 CORS(app)  # Enable CORS for all routes
+
+# Initialize OpenAI client (will be set up when needed)
+openai_client = None
 
 # Sample data for demonstration
 students = [
@@ -126,7 +130,69 @@ def health_check():
         "uptime": "running"
     })
 
+@app.route('/api/chat', methods=['POST'])
+def chat():
+    """Chat endpoint that sends messages to OpenAI API"""
+    try:
+        data = request.get_json()
+        
+        if not data or 'message' not in data:
+            return jsonify({
+                "success": False,
+                "message": "Message is required"
+            }), 400
+        
+        user_message = data['message']
+        
+        # Check if OpenAI API key is configured
+        api_key = os.environ.get('OPENAI_API_KEY')
+        if not api_key:
+            return jsonify({
+                "success": False,
+                "message": "OpenAI API key not configured. Please set the OPENAI_API_KEY environment variable or create a .env file with your API key."
+            }), 500
+        
+        # Initialize OpenAI client if not already done
+        global openai_client
+        if openai_client is None:
+            openai_client = OpenAI(api_key=api_key)
+        
+        # Create a system prompt for the school AI agent
+        system_prompt = """You are a helpful AI assistant for a school management system. 
+        You help with student-related questions, educational advice, and school administration tasks.
+        Keep your responses concise and helpful. If asked about students, you can reference the sample data:
+        - John Doe (Mathematics, Grade A)
+        - Jane Smith (Science, Grade B+)
+        - Mike Johnson (English, Grade A-)
+        """
+        
+        # Send request to OpenAI using the cheapest model (gpt-3.5-turbo)
+        response = openai_client.chat.completions.create(
+            model="gpt-3.5-turbo",
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_message}
+            ],
+            max_tokens=500,
+            temperature=0.7
+        )
+        
+        ai_response = response.choices[0].message.content
+        
+        return jsonify({
+            "success": True,
+            "response": ai_response,
+            "model": "gpt-3.5-turbo"
+        })
+        
+    except Exception as e:
+        print(f"Error in chat endpoint: {str(e)}")
+        return jsonify({
+            "success": False,
+            "message": f"Error processing chat request: {str(e)}"
+        }), 500
+
 if __name__ == '__main__':
-    port = int(os.environ.get('PORT', 5000))
+    port = int(os.environ.get('PORT', 5050))
     debug = os.environ.get('FLASK_ENV') == 'development'
     app.run(host='0.0.0.0', port=port, debug=debug)

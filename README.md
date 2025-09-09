@@ -35,6 +35,7 @@ School_AI_Agent/
 
 - Node.js 18+ and npm
 - Python 3.11+
+- OpenAI API Key (for AI chat functionality)
 - Docker and Docker Compose (optional)
 
 ### Option 1: Local Development
@@ -46,16 +47,25 @@ School_AI_Agent/
    npm run install:all
    ```
 
-2. **Start both frontend and backend:**
+2. **Set up OpenAI API key:**
+   ```bash
+   # Copy the example environment file
+   cp backend/env.example backend/.env
+   
+   # Edit backend/.env and add your OpenAI API key
+   # OPENAI_API_KEY=your_actual_api_key_here
+   ```
+
+3. **Start both frontend and backend:**
    ```bash
    npm run dev
    ```
    
    This will start:
    - Frontend: http://localhost:3000
-   - Backend API: http://localhost:5000
+   - Backend API: http://localhost:5050
 
-3. **Or run them separately:**
+4. **Or run them separately:**
    ```bash
    # Terminal 1 - Backend
    cd backend
@@ -76,7 +86,7 @@ School_AI_Agent/
 
 2. **Access the applications:**
    - Frontend: http://localhost:3000
-   - Backend API: http://localhost:5000
+   - Backend API: http://localhost:5050
 
 ## 🔧 Available Scripts
 
@@ -96,18 +106,24 @@ The Flask backend provides the following REST API endpoints:
 - `POST /api/students` - Create new student
 - `PUT /api/students/:id` - Update student
 - `DELETE /api/students/:id` - Delete student
+- `POST /api/chat` - Send message to AI assistant
 - `GET /api/health` - Health check
 
 ### Example API Usage
 
 ```bash
 # Get all students
-curl http://localhost:5000/api/students
+curl http://localhost:5050/api/students
 
 # Create a new student
-curl -X POST http://localhost:5000/api/students \
+curl -X POST http://localhost:5050/api/students \
   -H "Content-Type: application/json" \
   -d '{"name": "Alice Johnson", "grade": "A+", "subject": "Computer Science"}'
+
+# Send a message to the AI assistant
+curl -X POST http://localhost:5050/api/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message": "Tell me about the students in the system"}'
 ```
 
 ## 🐳 Docker Commands
